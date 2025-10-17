@@ -20,7 +20,10 @@ file(GLOB_RECURSE SAMPLE_HDRS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.hpp")
 file(GLOB_RECURSE SAMPLE_SRCS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.cpp")
 
 add_executable(${TARGET_NAME} ${SAMPLE_HDRS} ${SAMPLE_SRCS})
-target_link_libraries(${TARGET_NAME} PUBLIC Qt6::Core Qt6::Widgets Qt6::Svg Qt6::Gui Qt6::Network Qt6::HttpServer)
+target_link_libraries(${TARGET_NAME} PUBLIC Qt6::Core Qt6::Widgets)
+if(WIN32)
+target_link_libraries(${TARGET_NAME} PUBLIC d3d11 dxgi dxguid)
+endif()
 target_include_directories(${TARGET_NAME} PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/Editor>
 	$<INSTALL_INTERFACE:./>
