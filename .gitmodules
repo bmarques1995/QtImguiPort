@@ -1,3 +1,7 @@
 [submodule "cmake_helpers"]
 	path = cmake_helpers
 	url = https://github.com/bmarques1995/cmake_helpers.git
+[submodule "imgui_qt"]
+	path = imgui_qt
+	url = https://github.com/bmarques1995/imgui_qt.git
+	branch = qt_port

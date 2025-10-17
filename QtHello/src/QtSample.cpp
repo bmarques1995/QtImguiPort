@@ -18,6 +18,9 @@
 #include <d3d11_4.h>
 #include <dxgi.h>
 #include <QResizeEvent>
+#include "imgui.h"
+#include "imgui_impl_dx11.h"
+#include "imgui_impl_qt.h"
 
 bool InitD3D11Context(HWND hWnd);
 void CleanupDeviceD3D();
@@ -32,7 +35,7 @@ static bool                     g_SwapChainOccluded = false;
 static UINT                     g_ResizeWidth = 0, g_ResizeHeight = 0;
 static ID3D11RenderTargetView* g_mainRenderTargetView = nullptr;
 
-class ClosableQWidget : public QWidget
+class ClosableQWidget : public QImGuiWidget
 {
 public:
     ClosableQWidget(): m_IsRunning(true) {}
@@ -78,23 +81,56 @@ int main(int argc, char* argv[])
 
     ClosableQWidget window;
     window.setWindowTitle("Hello Qt Imgui");
-    window.resize(640, 480);
+    window.resize(1280, 720);
 
     window.show();
 
 	InitD3D11Context(reinterpret_cast<HWND>(window.winId()));
 
+    // Setup Dear ImGui context
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;     // Enable Keyboard Controls
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
+
+    // Setup Dear ImGui style
+    ImGui::StyleColorsDark();
+    //ImGui::StyleColorsLight();
+
+    // Setup scaling
+    ImGuiStyle& style = ImGui::GetStyle();
+    ImGui_ImplQt_Init(&window);
+    // Set initial font scale. (using io.ConfigDpiScaleFonts=true makes this unnecessary. We leave both here for documentation purpose)
+    ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext);
+
+    bool show_demo_window = true;
+
     // Manual event loop
     while (window.IsRunning()) {
         app.processEvents();
+
+        ImGui_ImplDX11_NewFrame();
+        ImGui_ImplQt_NewFrame();
+        ImGui::NewFrame();
+        
+        if (show_demo_window)
+            ImGui::ShowDemoWindow(&show_demo_window);
+
+        ImGui::Render();
         const float clear_color_with_alpha[4] = { .0f, .5f, .25f, 1.0f };
         g_pd3dDeviceContext->OMSetRenderTargets(1, &g_mainRenderTargetView, nullptr);
         g_pd3dDeviceContext->ClearRenderTargetView(g_mainRenderTargetView, clear_color_with_alpha);
+        ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
         // Present
         HRESULT hr = g_pSwapChain->Present(1, 0);   // Present with vsync
         // Could add small sleep here if desired to avoid CPU spinning
     }
+
+    ImGui_ImplDX11_Shutdown();
+    ImGui_ImplQt_Shutdown();
+    ImGui::DestroyContext();
 
 	CleanupDeviceD3D();
 

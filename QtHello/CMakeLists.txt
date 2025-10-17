@@ -16,16 +16,26 @@ if (CMAKE_SYSTEM_NAME STREQUAL "FreeBSD" OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 
+set(IMGUI_BASE_SOURCES ${PROJECT_SOURCE_DIR}/imgui_qt/imgui.cpp
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/imgui_draw.cpp
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/imgui_demo.cpp
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/imgui_tables.cpp
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/imgui_widgets.cpp 
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/backends/imgui_impl_qt.cpp
+					   ${PROJECT_SOURCE_DIR}/imgui_qt/backends/imgui_impl_dx11.cpp)
+
 file(GLOB_RECURSE SAMPLE_HDRS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.hpp")
 file(GLOB_RECURSE SAMPLE_SRCS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.cpp")
 
-add_executable(${TARGET_NAME} ${SAMPLE_HDRS} ${SAMPLE_SRCS})
-target_link_libraries(${TARGET_NAME} PUBLIC Qt6::Core Qt6::Widgets)
+add_executable(${TARGET_NAME} ${SAMPLE_HDRS} ${SAMPLE_SRCS} ${IMGUI_BASE_SOURCES})
+target_link_libraries(${TARGET_NAME} PUBLIC Qt6::Core Qt6::Widgets Qt6::Gui)
 if(WIN32)
 target_link_libraries(${TARGET_NAME} PUBLIC d3d11 dxgi dxguid)
 endif()
 target_include_directories(${TARGET_NAME} PUBLIC
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/Editor>
+	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/imgui_qt>
+	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/imgui_qt/backends>
 	$<INSTALL_INTERFACE:./>
 	PRIVATE
 	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/pch>
